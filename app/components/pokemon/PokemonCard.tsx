@@ -4,8 +4,8 @@
  */
 
 import { Link } from 'react-router';
-import { memo, useState } from 'react';
-import { getSpriteUrls } from '../../utils/spriteUrl';
+import { memo } from 'react';
+import { getSpriteUrl } from '../../utils/spriteUrl';
 
 interface PokemonCardProps {
   id: number;
@@ -47,14 +47,7 @@ function PokemonCard({
   priority = false,
   lazyLoad = false,
 }: PokemonCardProps) {
-  const { webpUrl, gifUrl, pngUrl } = getSpriteUrls(id);
-  const [imgFailed, setImgFailed] = useState(false);
-
-  const handleImageError = () => {
-    if (!imgFailed) {
-      setImgFailed(true);
-    }
-  };
+  const gifUrl = getSpriteUrl(id);
 
   const to =
     variant === 'home'
@@ -87,19 +80,14 @@ function PokemonCard({
         <div className="relative w-24 h-24 mb-0">
           {/* Background layer */}
           <div className="absolute inset-0 bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-lg" />
-          {/* Pokemon sprite — WebP animated, GIF fallback, PNG last resort */}
-          <picture>
-            <source srcSet={webpUrl} type="image/webp" />
-            <source srcSet={gifUrl} type="image/gif" />
-            <img
-              src={imgFailed ? pngUrl : gifUrl}
-              alt={customName || name}
-              onError={handleImageError}
-              className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
-              loading={lazyLoad ? 'lazy' : undefined}
-              fetchPriority={priority ? 'high' : undefined}
-            />
-          </picture>
+          {/* Pokemon sprite — animated GIF */}
+          <img
+            src={gifUrl}
+            alt={customName || name}
+            className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
+            loading={lazyLoad ? 'lazy' : undefined}
+            fetchPriority={priority ? 'high' : undefined}
+          />
         </div>
 
         {variant === 'myPokemon' && customName && (

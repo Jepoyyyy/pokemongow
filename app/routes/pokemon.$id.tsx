@@ -7,6 +7,7 @@ import { useLoaderData, Link } from 'react-router';
 import type { Route } from './+types/pokemon.$id';
 import type { PokemonDetail as PokemonDetailType } from '../types/pokemon';
 import PokemonDetail from '../components/pokemon/PokemonDetail';
+import { getSpriteUrl } from '../utils/spriteUrl';
 
 export async function loader({ params }: Route.LoaderArgs) {
   const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${params.id}`);
@@ -28,8 +29,7 @@ export default function PokemonDetailPage() {
   const { pokemon } = useLoaderData<typeof loader>();
 
   // Use animated showdown sprite (GIF) with fallback to static artwork
-  const spriteUrl = pokemon.sprites.other.showdown?.front_default ||
-                    pokemon.sprites.other['official-artwork'].front_default;
+  const spriteUrl = getSpriteUrl(pokemon.id);
 
   // Extract stat values
   const hp = pokemon.stats.find(s => s.stat.name === 'hp')?.base_stat || 0;

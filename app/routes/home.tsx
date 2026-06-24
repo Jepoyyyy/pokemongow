@@ -1,42 +1,18 @@
 /**
- * Home Page - List all Pokemon (SSR)
- * Uses route loader for server-side fetch — no client waterfall
+ * Home Page - List all Pokemon (per-page client fetch)
+ * Fetch 20 per page, loading fallback on transition
  */
 
 import { useState, useEffect } from 'react';
-import type { Route } from './+types/home';
 import PokemonCard from '../components/pokemon/PokemonCard';
 import LoadingPokeball from '../components/ui/LoadingPokeball';
+import { getSpriteUrl } from '../utils/spriteUrl';
 
-export async function loader() {
-  const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151&offset=0');
-  if (!response.ok) throw new Response('Failed to load Pokemon list', { status: 500 });
-  const data = await response.json();
-  const pokemonList: { name: string; url: string }[] = data.results || [];
-  return { pokemonList };
-}
+const ITEMS_PER_PAGE = 20;
 
-export function links(args: Route.LinksArgs) {
-  const pokemonList = args?.data?.pokemonList;
-  if (!pokemonList?.length) return [];
-  // Preload first 2 LCP images so browser discovers them immediately
-  return pokemonList.slice(0, 2).map((p: { url: string }) => {
-    const parts = p.url.split('/').filter(Boolean);
-    const id = parseInt(parts[parts.length - 1], 10);
-    return {
-      rel: 'preload',
-      href: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`,
-      as: 'image',
-      fetchPriority: 'high' as const,
-    };
-  });
-}
-
-export function meta({}: Route.MetaArgs) {
-  return [
-    { title: 'Home - Pokemon Game' },
-    { name: 'description', content: 'Browse all Pokemon' },
-  ];
+interface PokemonItem {
+  name: string;
+  url: string;
 }
 
 // Extract ID from PokeAPI URL
@@ -45,18 +21,47 @@ function extractIdFromUrl(url: string): number {
   return parseInt(parts[parts.length - 1], 10);
 }
 
-export default function HomePage({ loaderData }: Route.ComponentProps) {
-  const { pokemonList } = loaderData;
+export function meta() {
+  return [
+    { title: 'Home - Pokemon Game' },
+    { name: 'description', content: 'Browse all Pokemon' },
+  ];
+}
 
-  // Pagination state
+export default function HomePage() {
+  const [pokemonList, setPokemonList] = useState<PokemonItem[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
-  const totalPages = Math.ceil(pokemonList.length / itemsPerPage);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // Calculate slice indices
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentPokemon = pokemonList.slice(startIndex, endIndex);
+  // Fetch page data
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    setError('');
+
+    const offset = (currentPage - 1) * ITEMS_PER_PAGE;
+    fetch(`https://pokeapi.co/api/v2/pokemon?limit=${ITEMS_PER_PAGE}&offset=${offset}`)
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch');
+        return res.json();
+      })
+      .then(data => {
+        if (cancelled) return;
+        setPokemonList(data.results || []);
+        setTotalPages(Math.ceil(data.count / ITEMS_PER_PAGE));
+      })
+      .catch(err => {
+        if (cancelled) return;
+        setError(err.message || 'Failed to load Pokemon');
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [currentPage]);
 
   // Scroll to top on page change
   useEffect(() => {
@@ -71,8 +76,70 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
     setCurrentPage(prev => Math.min(totalPages, prev + 1));
   };
 
+  // Loading state (initial or page transition)
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-6">
+        <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
+          All Pokemon
+        </h1>
+        <div className="mb-6 text-center">
+          <p className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-300">
+            Page {currentPage} of {totalPages}
+          </p>
+        </div>
+        <LoadingPokeball />
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-6">
+        <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
+          All Pokemon
+        </h1>
+        <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
+          <p className="text-red-500 dark:text-red-400 text-lg mb-4">{error}</p>
+          <button
+            onClick={() => {
+              setCurrentPage(1);
+              setIsLoading(true);
+              setError('');
+              const offset = (currentPage - 1) * ITEMS_PER_PAGE;
+              fetch(`https://pokeapi.co/api/v2/pokemon?limit=${ITEMS_PER_PAGE}&offset=${offset}`)
+                .then(res => res.json())
+                .then(data => {
+                  setPokemonList(data.results || []);
+                  setTotalPages(Math.ceil(data.count / ITEMS_PER_PAGE));
+                })
+                .catch(err => setError(err.message))
+                .finally(() => setIsLoading(false));
+            }}
+            className="bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Empty state
   if (pokemonList.length === 0) {
-    return <LoadingPokeball />;
+    return (
+      <div className="container mx-auto px-4 py-6">
+        <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
+          All Pokemon
+        </h1>
+        <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
+          <p className="text-gray-600 dark:text-gray-400 text-lg">
+            No Pokemon found.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -90,9 +157,9 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
 
       {/* Pokemon Grid */}
       <div className="grid grid-cols-2 gap-4 mb-6">
-        {currentPokemon.map((pokemon, index) => {
+        {pokemonList.map((pokemon, index) => {
           const id = extractIdFromUrl(pokemon.url);
-          const spriteUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`;
+          const spriteUrl = getSpriteUrl(id);
 
           return (
             <PokemonCard
@@ -101,7 +168,7 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
               name={pokemon.name}
               sprite={spriteUrl}
               variant="home"
-              priority={index < 2}
+              priority={currentPage === 1 && index < 2}
               lazyLoad={index >= 4}
             />
           );

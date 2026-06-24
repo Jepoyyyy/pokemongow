@@ -1,6 +1,6 @@
 /**
  * TopBar - Header with logo and theme toggle
- * Shows on all routes except landing page
+ * Sits inside phone-header (blur + sticky handled by CSS)
  */
 
 import { Link } from 'react-router';
@@ -10,25 +10,27 @@ export default function TopBar() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="bg-red-500 dark:bg-red-700 text-white px-5 py-4 flex justify-between items-center shadow-md fixed top-0 left-0 right-0 z-50">
+    <div className="flex items-center justify-between px-5 py-3">
       <Link
         to="/home"
-        className="text-white no-underline text-2xl font-bold hover:opacity-80 transition-opacity"
+        className="retro-title text-red-500 text-xs no-underline hover:opacity-80 transition-opacity"
       >
         Pokemon
       </Link>
 
-      <div className="flex items-center gap-4">
-        <span className="text-sm">Catch & Collect!</span>
+      <div className="flex items-center gap-3">
+        <span className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">
+          Catch & Collect!
+        </span>
 
         <button
           onClick={toggleTheme}
           aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-          className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-red-500"
+          className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 flex items-center justify-center transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
         >
           {theme === 'light' ? '🌙' : '☀️'}
         </button>
       </div>
-    </header>
+    </div>
   );
 }

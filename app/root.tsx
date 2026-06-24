@@ -10,7 +10,6 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { PokemonProvider } from "./context/PokemonContext";
 import { MyPokemonProvider } from "./context/MyPokemonContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import TopBar from "./components/layout/TopBar";
@@ -27,31 +26,56 @@ export const links: Route.LinksFunction = () => [
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
   },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap",
+  },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const isLandingPage = location.pathname === '/';
+  const isApp = !isLandingPage;
 
   return (
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <Meta />
         <Links />
       </head>
       <body>
         <ThemeProvider>
-          {!isLandingPage && <TopBar />}
-          <main style={{
-            paddingTop: isLandingPage ? 0 : '60px',
-            paddingBottom: isLandingPage ? 0 : '80px',
-            minHeight: '100vh'
-          }}>
-            {children}
-          </main>
-          {!isLandingPage && <BottomNav />}
+          {isApp ? (
+            <div className="phone-wrapper">
+              <div className="phone-frame">
+                {/* Dynamic Island — desktop only */}
+                <div className="dynamic-island">
+                  <div className="dynamic-island-dot is-active" />
+                  <div className="dynamic-island-dot" />
+                </div>
+
+                <div className="phone-content">
+                  <header className="phone-header">
+                    <TopBar />
+                  </header>
+
+                  <main className="phone-main">
+                    {children}
+                  </main>
+
+                  <footer className="phone-footer">
+                    <BottomNav />
+                  </footer>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center min-h-screen" style={{ background: '#091057' }}>
+              {children}
+            </div>
+          )}
         </ThemeProvider>
         <ScrollRestoration />
         <Scripts />
@@ -62,11 +86,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <PokemonProvider>
-      <MyPokemonProvider>
-        <Outlet />
-      </MyPokemonProvider>
-    </PokemonProvider>
+    <MyPokemonProvider>
+      <Outlet />
+    </MyPokemonProvider>
   );
 }
 
@@ -87,14 +109,20 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
+    <div className="phone-wrapper">
+      <div className="phone-frame">
+        <div className="phone-content">
+          <main className="phone-main pt-16 p-4 container mx-auto">
+            <h1>{message}</h1>
+            <p>{details}</p>
+            {stack && (
+              <pre className="w-full p-4 overflow-x-auto">
+                <code>{stack}</code>
+              </pre>
+            )}
+          </main>
+        </div>
+      </div>
+    </div>
   );
 }

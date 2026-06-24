@@ -1,18 +1,18 @@
 /**
  * Catch Page - Battle and catch wild Pokemon
  * State machine: appearing → battle → caught/gone → nickname
+ * Uses random id 1-151, fetches detail on mount & after nicknaming
  */
 
-import { useState, useEffect } from 'react';
-import { usePokemon } from '../context/PokemonContext';
+import { useState, useEffect, useCallback } from 'react';
 import { useMyPokemon } from '../context/MyPokemonContext';
-import { attemptCatch, shouldPokemonFlee, getRandomPokemon } from '../utils/catchLogic';
-import type { Route } from './+types/catch';
+import { attemptCatch, shouldPokemonFlee } from '../utils/catchLogic';
 import type { PokemonDetail, CatchPhase } from '../types/pokemon';
 import LoadingPokeball from '../components/ui/LoadingPokeball';
 import Toast from '../components/ui/Toast';
+import { getRandomPokemonId } from '../data/pokemon';
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: 'Catch Pokemon - Pokemon Game' },
     { name: 'description', content: 'Catch wild Pokemon!' },
@@ -20,10 +20,10 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function CatchPage() {
-  const { pokemonList } = usePokemon();
   const { addPokemon } = useMyPokemon();
 
   const [currentPokemon, setCurrentPokemon] = useState<PokemonDetail | null>(null);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const [catchAttempts, setCatchAttempts] = useState(0);
   const [phase, setPhase] = useState<CatchPhase>('appearing');
   const [isLoading, setIsLoading] = useState(true);
@@ -33,24 +33,17 @@ export default function CatchPage() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // Fetch random pokemon
-  const fetchRandomPokemon = async () => {
+  // Fetch a random pokemon detail
+  const fetchRandomPokemon = useCallback(async () => {
     setIsLoading(true);
+    setImageLoaded(false);
     setMessage('');
     setCatchAttempts(0);
     setPhase('appearing');
+    setCurrentPokemon(null);
 
     try {
-      const randomPokemonData = getRandomPokemon(pokemonList);
-      if (!randomPokemonData) {
-        setMessage('No Pokemon available');
-        setIsLoading(false);
-        return;
-      }
-
-      const parts = randomPokemonData.url.split('/').filter(Boolean);
-      const id = parts[parts.length - 1];
-
+      const id = getRandomPokemonId();
       const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
       if (!response.ok) throw new Error('Failed to fetch pokemon');
 
@@ -63,13 +56,11 @@ export default function CatchPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (pokemonList.length > 0) {
-      fetchRandomPokemon();
-    }
-  }, [pokemonList]);
+    fetchRandomPokemon();
+  }, [fetchRandomPokemon]);
 
   const handleCatch = () => {
     if (!currentPokemon || phase !== 'battle') return;
@@ -167,10 +158,20 @@ export default function CatchPage() {
 
           {/* Pokemon Display */}
           <div className="bg-gradient-to-b from-green-300 to-green-400 dark:from-green-700 dark:to-green-800 rounded-xl p-8 mb-6 flex justify-center items-center min-h-[250px]">
+            {!imageLoaded && (
+              <div className="text-gray-600 dark:text-gray-400 text-lg animate-pulse">
+                Loading sprite...
+              </div>
+            )}
             <img
               src={spriteUrl}
               alt={currentPokemon.name}
-              className="w-48 h-48 object-contain animate-[float_2s_ease-in-out_infinite] drop-shadow-2xl"
+              onLoad={() => setImageLoaded(true)}
+              className={`w-48 h-48 object-contain drop-shadow-2xl transition-opacity duration-300 ${
+                imageLoaded
+                  ? 'animate-[float_2s_ease-in-out_infinite] opacity-100'
+                  : 'opacity-0 absolute'
+              }`}
             />
           </div>
 
@@ -197,7 +198,8 @@ export default function CatchPage() {
               <div className="flex gap-4 justify-center mb-4">
                 <button
                   onClick={handleCatch}
-                  className="bg-green-500 hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700 text-white font-bold text-lg py-4 px-12 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                  disabled={!imageLoaded}
+                  className="bg-green-500 hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700 text-white font-bold text-lg py-4 px-12 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   CATCH
                 </button>

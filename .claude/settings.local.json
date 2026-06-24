@@ -8,7 +8,13 @@
       "Bash(rtk grep *)",
       "Bash(rtk ps *)",
       "Bash(npm start *)",
-      "Bash(rtk curl *)"
+      "Bash(rtk curl *)",
+      "Bash(rtk git *)",
+      "Bash(npm install *)",
+      "Bash(node *)",
+      "Bash(git revert *)",
+      "Bash(rtk gain *)",
+      "Bash(rtk tsc *)"
     ]
   }
 }
