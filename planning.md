@@ -376,9 +376,6 @@ export default defineConfig({
 
 ## Dark Mode
 
-- `ThemeContext` toggle class `dark` di `<html>` element
-- Persist ke `localStorage` key `theme`
-- Tailwind config: `darkMode: 'class'`
 - Toggle button di TopBar dengan icon matahari / bulan
 
 ---

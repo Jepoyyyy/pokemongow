@@ -5,10 +5,16 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { PokemonProvider } from "./context/PokemonContext";
+import { MyPokemonProvider } from "./context/MyPokemonContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import TopBar from "./components/layout/TopBar";
+import BottomNav from "./components/layout/BottomNav";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -24,6 +30,9 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  const isLandingPage = location.pathname === '/';
+
   return (
     <html lang="en">
       <head>
@@ -33,7 +42,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
+        <ThemeProvider>
+          {!isLandingPage && <TopBar />}
+          <main style={{
+            paddingTop: isLandingPage ? 0 : '60px',
+            paddingBottom: isLandingPage ? 0 : '80px',
+            minHeight: '100vh'
+          }}>
+            {children}
+          </main>
+          {!isLandingPage && <BottomNav />}
+        </ThemeProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -42,7 +61,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <PokemonProvider>
+      <MyPokemonProvider>
+        <Outlet />
+      </MyPokemonProvider>
+    </PokemonProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

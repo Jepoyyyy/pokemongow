@@ -1,0 +1,200 @@
+/**
+ * PokemonDetail - Reusable detail view component
+ * Supports both regular pokemon and caught pokemon variants
+ */
+
+interface PokemonDetailProps {
+  id: number;
+  name: string;
+  sprite: string;
+  types: string[];
+  stats: {
+    hp: number;
+    attack: number;
+    defense: number;
+    speed: number;
+  };
+  height: number;
+  weight: number;
+  abilities: string[];
+  variant: 'home' | 'myPokemon';
+  customName?: string;
+  caughtAt?: string;
+  onFree?: () => void;
+}
+
+const typeColorMap: Record<string, string> = {
+  fire: 'bg-[var(--color-type-fire)] text-white',
+  water: 'bg-[var(--color-type-water)] text-white',
+  grass: 'bg-[var(--color-type-grass)] text-white',
+  electric: 'bg-[var(--color-type-electric)] text-gray-900',
+  ice: 'bg-[var(--color-type-ice)] text-gray-900',
+  fighting: 'bg-[var(--color-type-fighting)] text-white',
+  poison: 'bg-[var(--color-type-poison)] text-white',
+  ground: 'bg-[var(--color-type-ground)] text-gray-900',
+  flying: 'bg-[var(--color-type-flying)] text-white',
+  psychic: 'bg-[var(--color-type-psychic)] text-white',
+  bug: 'bg-[var(--color-type-bug)] text-white',
+  rock: 'bg-[var(--color-type-rock)] text-white',
+  ghost: 'bg-[var(--color-type-ghost)] text-white',
+  dragon: 'bg-[var(--color-type-dragon)] text-white',
+  dark: 'bg-[var(--color-type-dark)] text-white',
+  steel: 'bg-[var(--color-type-steel)] text-gray-900',
+  fairy: 'bg-[var(--color-type-fairy)] text-white',
+  normal: 'bg-[var(--color-type-normal)] text-white',
+};
+
+export default function PokemonDetail({
+  id,
+  name,
+  sprite,
+  types,
+  stats,
+  height,
+  weight,
+  abilities,
+  variant,
+  customName,
+  caughtAt,
+  onFree,
+}: PokemonDetailProps) {
+  const maxStat = 255;
+
+  return (
+    <div className="w-full">
+      {/* Hero Section */}
+      <div className="text-center mb-8 animate-[fade-in_0.3s_ease-out]">
+        <img
+          src={sprite}
+          alt={customName || name}
+          className="w-48 h-48 mx-auto object-contain animate-[float_2s_ease-in-out_infinite]"
+        />
+
+        {variant === 'myPokemon' && customName && (
+          <h1 className="text-4xl font-bold mt-6 text-gray-900 dark:text-gray-100">
+            {customName}
+          </h1>
+        )}
+
+        <h2 className={`
+          ${variant === 'myPokemon' ? 'text-xl text-gray-600 dark:text-gray-400' : 'text-3xl font-bold text-gray-900 dark:text-gray-100 mt-6'}
+          capitalize
+        `}>
+          {name}
+        </h2>
+
+        <p className="text-gray-500 dark:text-gray-500 text-lg mt-2">
+          #{id.toString().padStart(3, '0')}
+        </p>
+      </div>
+
+      {/* Types */}
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
+          Types
+        </h3>
+        <div className="flex gap-2 flex-wrap">
+          {types.map((type) => (
+            <span
+              key={type}
+              className={`
+                ${typeColorMap[type] || 'bg-gray-400 text-white'}
+                px-4 py-2 rounded-full text-sm font-medium capitalize
+              `}
+            >
+              {type}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
+          Stats
+        </h3>
+        <div className="space-y-3">
+          {Object.entries(stats).map(([statName, value]) => (
+            <div key={statName}>
+              <div className="flex justify-between mb-1">
+                <span className="text-sm font-medium capitalize text-gray-700 dark:text-gray-300">
+                  {statName}
+                </span>
+                <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                  {value}
+                </span>
+              </div>
+              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-green-400 to-blue-500 h-2.5 rounded-full transition-all duration-500"
+                  style={{ width: `${(value / maxStat) * 100}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Physical Attributes */}
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
+          Physical Attributes
+        </h3>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
+            <p className="text-sm text-gray-600 dark:text-gray-400">Height</p>
+            <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              {(height / 10).toFixed(1)} m
+            </p>
+          </div>
+          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
+            <p className="text-sm text-gray-600 dark:text-gray-400">Weight</p>
+            <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              {(weight / 10).toFixed(1)} kg
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Abilities */}
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
+          Abilities
+        </h3>
+        <ul className="space-y-2">
+          {abilities.map((ability) => (
+            <li
+              key={ability}
+              className="flex items-center text-gray-700 dark:text-gray-300"
+            >
+              <span className="w-2 h-2 bg-blue-500 rounded-full mr-3" />
+              <span className="capitalize">{ability.replace('-', ' ')}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Caught At (My Pokemon only) */}
+      {variant === 'myPokemon' && caughtAt && (
+        <div className="mb-6">
+          <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
+            Caught At
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            {new Date(caughtAt).toLocaleString()}
+          </p>
+        </div>
+      )}
+
+      {/* Free Button (My Pokemon only) */}
+      {variant === 'myPokemon' && onFree && (
+        <button
+          onClick={onFree}
+          className="w-full bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white font-semibold py-4 px-6 rounded-lg transition-colors duration-200 mt-8"
+        >
+          FREE {customName}?
+        </button>
+      )}
+    </div>
+  );
+}
