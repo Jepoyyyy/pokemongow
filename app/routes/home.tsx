@@ -3,6 +3,7 @@
  * Shows pokemon list from context with loading state
  */
 
+import { useState, useEffect } from 'react';
 import { usePokemon } from '../context/PokemonContext';
 import type { Route } from './+types/home';
 import PokemonCard from '../components/pokemon/PokemonCard';
@@ -23,6 +24,29 @@ function extractIdFromUrl(url: string): number {
 
 export default function HomePage() {
   const { pokemonList, isLoading, error, refetch } = usePokemon();
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const totalPages = Math.ceil(pokemonList.length / itemsPerPage);
+
+  // Calculate slice indices
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentPokemon = pokemonList.slice(startIndex, endIndex);
+
+  // Scroll to top on page change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
+  const handlePrevious = () => {
+    setCurrentPage(prev => Math.max(1, prev - 1));
+  };
+
+  const handleNext = () => {
+    setCurrentPage(prev => Math.min(totalPages, prev + 1));
+  };
 
   if (isLoading) {
     return <LoadingPokeball />;
@@ -50,11 +74,20 @@ export default function HomePage() {
 
   return (
     <div className="container mx-auto px-4 py-6">
-      <h1 className="text-3xl font-bold mb-6 text-gray-900 dark:text-gray-100">
+      <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
         All Pokemon
       </h1>
-      <div className="grid grid-cols-2 gap-4">
-        {pokemonList.map((pokemon) => {
+
+      {/* Page Indicator */}
+      <div className="mb-6 text-center">
+        <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+          Page {currentPage} of {totalPages}
+        </p>
+      </div>
+
+      {/* Pokemon Grid */}
+      <div className="grid grid-cols-2 gap-4 mb-6">
+        {currentPokemon.map((pokemon) => {
           const id = extractIdFromUrl(pokemon.url);
           // Use animated showdown sprite (GIF)
           const spriteUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`;
@@ -69,6 +102,41 @@ export default function HomePage() {
             />
           );
         })}
+      </div>
+
+      {/* Pagination Controls */}
+      <div className="flex items-center justify-center gap-4 pb-8">
+        <button
+          onClick={handlePrevious}
+          disabled={currentPage === 1}
+          className="
+            px-6 py-3 rounded-lg font-semibold text-lg
+            bg-blue-500 hover:bg-blue-600
+            dark:bg-blue-600 dark:hover:bg-blue-700
+            text-white transition-colors duration-200
+            disabled:opacity-50 disabled:cursor-not-allowed
+            disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600
+            min-w-[120px]
+          "
+        >
+          ← Previous
+        </button>
+
+        <button
+          onClick={handleNext}
+          disabled={currentPage === totalPages}
+          className="
+            px-6 py-3 rounded-lg font-semibold text-lg
+            bg-blue-500 hover:bg-blue-600
+            dark:bg-blue-600 dark:hover:bg-blue-700
+            text-white transition-colors duration-200
+            disabled:opacity-50 disabled:cursor-not-allowed
+            disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600
+            min-w-[120px]
+          "
+        >
+          Next →
+        </button>
       </div>
     </div>
   );
