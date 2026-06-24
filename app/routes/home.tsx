@@ -16,10 +16,11 @@ export async function loader() {
   return { pokemonList };
 }
 
-export function links({ data }: Route.ComponentProps) {
-  if (!data?.pokemonList?.length) return [];
+export function links(args: Route.LinksArgs) {
+  const pokemonList = args?.data?.pokemonList;
+  if (!pokemonList?.length) return [];
   // Preload first 2 LCP images so browser discovers them immediately
-  return data.pokemonList.slice(0, 2).map((p: { url: string }) => {
+  return pokemonList.slice(0, 2).map((p: { url: string }) => {
     const parts = p.url.split('/').filter(Boolean);
     const id = parseInt(parts[parts.length - 1], 10);
     return {
