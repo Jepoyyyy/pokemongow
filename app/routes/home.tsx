@@ -1,6 +1,7 @@
 /**
- * Home Page - List all Pokemon (SSR)
- * Uses route loader for server-side fetch — no client waterfall
+ * Home Page - List all Pokemon (SSR with cache)
+ * Uses route loader for server-side fetch with 60s in-memory cache
+ * Game Boy Crystal sprites (3-8 KB each)
  */
 
 import { useState, useEffect } from 'react';
@@ -8,28 +9,48 @@ import type { Route } from './+types/home';
 import PokemonCard from '../components/pokemon/PokemonCard';
 import LoadingPokeball from '../components/ui/LoadingPokeball';
 
+// Server-side in-memory cache for PokeAPI list
+const pokeCache: { data: { name: string; url: string }[] | null; ts: number } = {
+  data: null,
+  ts: 0,
+};
+const CACHE_TTL = 60_000; // 1 minute — balances freshness vs TTFB
+
+const GAMEBOY_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ii/crystal';
+
+function getGameboyUrl(id: number) {
+  return `${GAMEBOY_BASE}/${id}.png`;
+}
+
+function getIdFromUrl(url: string): number {
+  const parts = url.split('/').filter(Boolean);
+  return parseInt(parts[parts.length - 1], 10);
+}
+
 export async function loader() {
-  const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151&offset=0');
-  if (!response.ok) throw new Response('Failed to load Pokemon list', { status: 500 });
-  const data = await response.json();
-  const pokemonList: { name: string; url: string }[] = data.results || [];
-  return { pokemonList };
+  // Cache hit → instant TTFB
+  if (pokeCache.data && Date.now() - pokeCache.ts < CACHE_TTL) {
+    return { pokemonList: pokeCache.data };
+  }
+  const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151&offset=0');
+  if (!res.ok) throw new Response('Failed', { status: 500 });
+  const json = await res.json();
+  const list: { name: string; url: string }[] = json.results || [];
+  pokeCache.data = list;
+  pokeCache.ts = Date.now();
+  return { pokemonList: list };
 }
 
 export function links(args: Route.LinksArgs) {
-  const pokemonList = args?.data?.pokemonList;
-  if (!pokemonList?.length) return [];
-  // Preload first 2 LCP images so browser discovers them immediately
-  return pokemonList.slice(0, 2).map((p: { url: string }) => {
-    const parts = p.url.split('/').filter(Boolean);
-    const id = parseInt(parts[parts.length - 1], 10);
-    return {
-      rel: 'preload',
-      href: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`,
-      as: 'image',
-      fetchPriority: 'high' as const,
-    };
-  });
+  const list = args?.data?.pokemonList;
+  if (!list?.length) return [];
+  // Preload first 4 Game Boy sprites for above-fold cards
+  return list.slice(0, 4).map((p: { url: string }) => ({
+    rel: 'preload' as const,
+    href: getGameboyUrl(getIdFromUrl(p.url)),
+    as: 'image' as const,
+    fetchPriority: 'high' as const,
+  }));
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -91,8 +112,9 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
       {/* Pokemon Grid */}
       <div className="grid grid-cols-2 gap-4 mb-6">
         {currentPokemon.map((pokemon, index) => {
-          const id = extractIdFromUrl(pokemon.url);
-          const spriteUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`;
+          const id = getIdFromUrl(pokemon.url);
+          // Game Boy Crystal sprite — 3-8 KB each
+          const spriteUrl = getGameboyUrl(id);
 
           return (
             <PokemonCard
@@ -101,8 +123,8 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
               name={pokemon.name}
               sprite={spriteUrl}
               variant="home"
-              priority={index < 2}
-              lazyLoad={index >= 4}
+              priority={index < 4}
+              lazyLoad={index >= 8}
             />
           );
         })}

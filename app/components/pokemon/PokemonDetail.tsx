@@ -64,17 +64,14 @@ export default function PokemonDetail({
     <div className="w-full">
       {/* Hero Section */}
       <div className="text-center mb-8 animate-[fade-in_0.3s_ease-out]">
-        {/* Background wrapper for sprite */}
-        <div className="relative w-48 h-48 mx-auto mb-6">
-          {/* Background layer */}
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-2xl" />
-          {/* Pokemon sprite on top */}
-          <img
-            src={sprite}
-            alt={customName || name}
-            className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
-          />
-        </div>
+        <img
+          src={sprite}
+          alt={customName || name}
+          width={192}
+          height={192}
+          className="w-48 h-48 mx-auto object-contain animate-[float_2s_ease-in-out_infinite]"
+          decoding="async"
+        />
 
         {variant === 'myPokemon' && customName && (
           <h1 className="text-4xl font-bold mt-6 text-gray-900 dark:text-gray-100">

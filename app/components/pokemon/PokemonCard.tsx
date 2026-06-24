@@ -47,7 +47,7 @@ function PokemonCard({
   priority = false,
   lazyLoad = false,
 }: PokemonCardProps) {
-  const { webpUrl, gifUrl, pngUrl } = getSpriteUrls(id);
+  const { gbUrl, artworkUrl } = getSpriteUrls(id);
   const [imgFailed, setImgFailed] = useState(false);
 
   const handleImageError = () => {
@@ -83,24 +83,18 @@ function PokemonCard({
       `}
     >
       <div className="flex flex-col items-center text-center">
-        {/* Background wrapper for sprite */}
-        <div className="relative w-24 h-24 mb-0">
-          {/* Background layer */}
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-lg" />
-          {/* Pokemon sprite — WebP animated, GIF fallback, PNG last resort */}
-          <picture>
-            <source srcSet={webpUrl} type="image/webp" />
-            <source srcSet={gifUrl} type="image/gif" />
-            <img
-              src={imgFailed ? pngUrl : gifUrl}
-              alt={customName || name}
-              onError={handleImageError}
-              className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
-              loading={lazyLoad ? 'lazy' : undefined}
-              fetchPriority={priority ? 'high' : undefined}
-            />
-          </picture>
-        </div>
+        {/* Pokemon sprite — Game Boy (3 KB) / artwork PNG fallback */}
+        <img
+          src={imgFailed ? artworkUrl : sprite}
+          alt={customName || name}
+          onError={handleImageError}
+          width={96}
+          height={96}
+          className="w-24 h-24 object-contain animate-[float_2s_ease-in-out_infinite]"
+          loading={lazyLoad ? 'lazy' : undefined}
+          fetchPriority={priority ? 'high' : undefined}
+          decoding="async"
+        />
 
         {variant === 'myPokemon' && customName && (
           <div className="mt-3 font-bold text-lg text-gray-900 dark:text-gray-100">

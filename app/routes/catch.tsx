@@ -108,7 +108,8 @@ export default function CatchPage() {
       id: currentPokemon.id,
       name: currentPokemon.name,
       customName: nickname.trim(),
-      sprite: currentPokemon.sprites.other.showdown?.front_default ||
+      sprite: currentPokemon.sprites.versions?.['generation-ii']?.crystal?.front_default ||
+              currentPokemon.sprites.other.showdown?.front_default ||
               currentPokemon.sprites.other['official-artwork'].front_default,
       types: currentPokemon.types.map(t => t.type.name),
       stats: {
@@ -152,7 +153,9 @@ export default function CatchPage() {
     return <LoadingPokeball />;
   }
 
-  const spriteUrl = currentPokemon.sprites.other.showdown?.front_default ||
+  // Game Boy sprite (3-8 KB) with showdown GIF fallback
+  const spriteUrl = currentPokemon.sprites.versions?.['generation-ii']?.crystal?.front_default ||
+                    currentPokemon.sprites.other.showdown?.front_default ||
                     currentPokemon.sprites.other['official-artwork'].front_default;
 
   return (
@@ -165,8 +168,18 @@ export default function CatchPage() {
             {currentPokemon.name.toUpperCase()} IS APPEAR!!!
           </div>
 
-          {/* Pokemon Display */}
-          <div className="bg-gradient-to-b from-green-300 to-green-400 dark:from-green-700 dark:to-green-800 rounded-xl p-8 mb-6 flex justify-center items-center min-h-[250px]">
+          {/* Pokemon Display — Game Boy sprite + back_default background */}
+          <div
+            className="rounded-xl p-8 mb-6 flex justify-center items-center min-h-[250px] bg-cover bg-center"
+            style={{
+              backgroundImage: currentPokemon.sprites.back_default
+                ? `url(${currentPokemon.sprites.back_default})`
+                : undefined,
+              backgroundColor: currentPokemon.sprites.back_default
+                ? 'transparent'
+                : 'oklch(0.723 0.219 149.579)', // green-400 fallback
+            }}
+          >
             <img
               src={spriteUrl}
               alt={currentPokemon.name}
