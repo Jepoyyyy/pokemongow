@@ -82,13 +82,19 @@ function PokemonCard({
       `}
     >
       <div className="flex flex-col items-center text-center">
-        <img
-          src={imgSrc}
-          alt={customName || name}
-          onError={handleImageError}
-          className="w-24 h-24 object-contain animate-[float_2s_ease-in-out_infinite]"
-          loading="lazy"
-        />
+        {/* Background wrapper for sprite */}
+        <div className="relative w-24 h-24 mb-0">
+          {/* Background layer */}
+          <div className="absolute inset-0 bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-lg" />
+          {/* Pokemon sprite on top */}
+          <img
+            src={imgSrc}
+            alt={customName || name}
+            onError={handleImageError}
+            className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
+            loading="lazy"
+          />
+        </div>
 
         {variant === 'myPokemon' && customName && (
           <div className="mt-3 font-bold text-lg text-gray-900 dark:text-gray-100">
