@@ -1,20 +1,20 @@
 /**
- * Sprite URL utilities — Game Boy Gen II Crystal sprites (3-8 KB)
- * Smallest sprite available from PokeAPI. No external CDN needed.
- * Falls back to official-artwork PNG, then showdown GIF as last resort.
+ * Sprite URL utilities with WebP optimization
+ * WebP is 5-10x smaller than GIF (20 KB vs 150 KB)
+ * Uses free image CDN for on-the-fly conversion
+ * Falls back to direct GIF if CDN is down
  */
 
-const BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const CDN_BASE = 'https://wsrv.nl';
 
 export function getSpriteUrls(id: number) {
-  // Game Boy Crystal sprite — 3-8 KB, pixel art
-  const gbUrl = `${BASE}/versions/generation-ii/crystal/${id}.png`;
+  const gifUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`;
 
-  // Official artwork — 25 KB, static PNG
-  const artworkUrl = `${BASE}/other/official-artwork/${id}.png`;
+  // WebP via free image CDN
+  const webpUrl = `${CDN_BASE}/?url=${encodeURIComponent(gifUrl)}&output=webp`;
 
-  // Showdown GIF — 150 KB, animated (last resort fallback)
-  const gifUrl = `${BASE}/other/showdown/${id}.gif`;
+  // Static PNG fallback (last resort)
+  const pngUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 
-  return { gbUrl, artworkUrl, gifUrl };
+  return { gifUrl, webpUrl, pngUrl };
 }
