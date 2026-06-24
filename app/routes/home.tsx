@@ -1,13 +1,35 @@
 /**
- * Home Page - List all Pokemon
- * Shows pokemon list from context with loading state
+ * Home Page - List all Pokemon (SSR)
+ * Uses route loader for server-side fetch — no client waterfall
  */
 
 import { useState, useEffect } from 'react';
-import { usePokemon } from '../context/PokemonContext';
 import type { Route } from './+types/home';
 import PokemonCard from '../components/pokemon/PokemonCard';
 import LoadingPokeball from '../components/ui/LoadingPokeball';
+
+export async function loader() {
+  const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151&offset=0');
+  if (!response.ok) throw new Response('Failed to load Pokemon list', { status: 500 });
+  const data = await response.json();
+  const pokemonList: { name: string; url: string }[] = data.results || [];
+  return { pokemonList };
+}
+
+export function links({ data }: Route.ComponentProps) {
+  if (!data?.pokemonList?.length) return [];
+  // Preload first 2 LCP images so browser discovers them immediately
+  return data.pokemonList.slice(0, 2).map((p: { url: string }) => {
+    const parts = p.url.split('/').filter(Boolean);
+    const id = parseInt(parts[parts.length - 1], 10);
+    return {
+      rel: 'preload',
+      href: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`,
+      as: 'image',
+      fetchPriority: 'high' as const,
+    };
+  });
+}
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -22,8 +44,8 @@ function extractIdFromUrl(url: string): number {
   return parseInt(parts[parts.length - 1], 10);
 }
 
-export default function HomePage() {
-  const { pokemonList, isLoading, error, refetch } = usePokemon();
+export default function HomePage({ loaderData }: Route.ComponentProps) {
+  const { pokemonList } = loaderData;
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -48,26 +70,6 @@ export default function HomePage() {
     setCurrentPage(prev => Math.min(totalPages, prev + 1));
   };
 
-  if (isLoading) {
-    return <LoadingPokeball />;
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
-        <div className="text-xl text-red-600 dark:text-red-400 mb-6">
-          {error}
-        </div>
-        <button
-          onClick={refetch}
-          className="bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-200"
-        >
-          Try Again
-        </button>
-      </div>
-    );
-  }
-
   if (pokemonList.length === 0) {
     return <LoadingPokeball />;
   }
@@ -80,16 +82,15 @@ export default function HomePage() {
 
       {/* Page Indicator */}
       <div className="mb-6 text-center">
-        <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+        <p className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-300">
           Page {currentPage} of {totalPages}
         </p>
       </div>
 
       {/* Pokemon Grid */}
       <div className="grid grid-cols-2 gap-4 mb-6">
-        {currentPokemon.map((pokemon) => {
+        {currentPokemon.map((pokemon, index) => {
           const id = extractIdFromUrl(pokemon.url);
-          // Use animated showdown sprite (GIF)
           const spriteUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/${id}.gif`;
 
           return (
@@ -99,6 +100,8 @@ export default function HomePage() {
               name={pokemon.name}
               sprite={spriteUrl}
               variant="home"
+              priority={index < 2}
+              lazyLoad={index >= 4}
             />
           );
         })}
@@ -116,8 +119,7 @@ export default function HomePage() {
             text-white transition-colors duration-200
             disabled:opacity-50 disabled:cursor-not-allowed
             disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600
-            min-w-[120px]
-          "
+            min-w-[120px]"
         >
           ← Previous
         </button>
@@ -132,8 +134,7 @@ export default function HomePage() {
             text-white transition-colors duration-200
             disabled:opacity-50 disabled:cursor-not-allowed
             disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600
-            min-w-[120px]
-          "
+            min-w-[120px]"
         >
           Next →
         </button>

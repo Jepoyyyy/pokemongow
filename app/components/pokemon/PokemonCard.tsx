@@ -5,6 +5,7 @@
 
 import { Link } from 'react-router';
 import { memo, useState } from 'react';
+import { getSpriteUrls } from '../../utils/spriteUrl';
 
 interface PokemonCardProps {
   id: number;
@@ -12,6 +13,8 @@ interface PokemonCardProps {
   sprite: string;
   variant: 'home' | 'myPokemon';
   customName?: string;
+  priority?: boolean;
+  lazyLoad?: boolean;
 }
 
 const typeColorMap: Record<string, string> = {
@@ -41,17 +44,15 @@ function PokemonCard({
   sprite,
   variant,
   customName,
+  priority = false,
+  lazyLoad = false,
 }: PokemonCardProps) {
-  // Fallback to PNG if GIF fails to load
-  const [imgSrc, setImgSrc] = useState(sprite);
-  const [hasErrored, setHasErrored] = useState(false);
+  const { webpUrl, gifUrl, pngUrl } = getSpriteUrls(id);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const handleImageError = () => {
-    if (!hasErrored) {
-      // Fallback to static PNG if showdown GIF fails
-      const fallbackUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-      setImgSrc(fallbackUrl);
-      setHasErrored(true);
+    if (!imgFailed) {
+      setImgFailed(true);
     }
   };
 
@@ -86,14 +87,19 @@ function PokemonCard({
         <div className="relative w-24 h-24 mb-0">
           {/* Background layer */}
           <div className="absolute inset-0 bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-lg" />
-          {/* Pokemon sprite on top */}
-          <img
-            src={imgSrc}
-            alt={customName || name}
-            onError={handleImageError}
-            className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
-            loading="lazy"
-          />
+          {/* Pokemon sprite — WebP animated, GIF fallback, PNG last resort */}
+          <picture>
+            <source srcSet={webpUrl} type="image/webp" />
+            <source srcSet={gifUrl} type="image/gif" />
+            <img
+              src={imgFailed ? pngUrl : gifUrl}
+              alt={customName || name}
+              onError={handleImageError}
+              className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
+              loading={lazyLoad ? 'lazy' : undefined}
+              fetchPriority={priority ? 'high' : undefined}
+            />
+          </picture>
         </div>
 
         {variant === 'myPokemon' && customName && (
