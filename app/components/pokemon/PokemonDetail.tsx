@@ -3,6 +3,9 @@
  * Supports both regular pokemon and caught pokemon variants
  */
 
+import { Link } from 'react-router';
+import { getSpriteUrl } from '../../utils/spriteUrl';
+
 interface PokemonDetailProps {
   id: number;
   name: string;
@@ -21,6 +24,7 @@ interface PokemonDetailProps {
   customName?: string;
   caughtAt?: string;
   onFree?: () => void;
+  evolutionChain?: Array<{ id: number; name: string }>;
 }
 
 const typeColorMap: Record<string, string> = {
@@ -57,6 +61,7 @@ export default function PokemonDetail({
   customName,
   caughtAt,
   onFree,
+  evolutionChain,
 }: PokemonDetailProps) {
   const maxStat = 255;
 
@@ -179,6 +184,43 @@ export default function PokemonDetail({
           ))}
         </ul>
       </div>
+
+      {/* Evolution Chain */}
+      {evolutionChain && evolutionChain.length > 1 && (
+        <div className="mb-6">
+          <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
+            Evolution Chain
+          </h3>
+          <div className="flex items-center gap-3 overflow-x-auto pb-2">
+            {evolutionChain.map((evo, index) => (
+              <div key={evo.id} className="flex items-center gap-3 flex-shrink-0">
+                <Link
+                  to={`/pokemon/${evo.id}`}
+                  className={`
+                    flex flex-col items-center p-3 rounded-lg transition-all
+                    ${evo.id === id
+                      ? 'bg-blue-100 dark:bg-blue-900/30 ring-2 ring-blue-500'
+                      : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'
+                    }
+                  `}
+                >
+                  <img
+                    src={getSpriteUrl(evo.id)}
+                    alt={evo.name}
+                    className="w-16 h-16 object-contain"
+                  />
+                  <span className="text-xs font-medium capitalize mt-1 text-gray-900 dark:text-gray-100">
+                    {evo.name}
+                  </span>
+                </Link>
+                {index < evolutionChain.length - 1 && (
+                  <span className="text-gray-400 dark:text-gray-600 text-2xl">→</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Caught At (My Pokemon only) */}
       {variant === 'myPokemon' && caughtAt && (

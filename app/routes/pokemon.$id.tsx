@@ -15,7 +15,42 @@ export async function loader({ params }: Route.LoaderArgs) {
     throw new Response('Pokemon not found', { status: 404 });
   }
   const pokemon: PokemonDetailType = await response.json();
-  return { pokemon };
+
+  // Fetch evolution chain
+  let evolutionChain: Array<{ id: number; name: string }> = [];
+  try {
+    const speciesRes = await fetch(pokemon.species.url);
+    if (speciesRes.ok) {
+      const speciesData = await speciesRes.json();
+      const chainRes = await fetch(speciesData.evolution_chain.url);
+      if (chainRes.ok) {
+        const chainData = await chainRes.json();
+        evolutionChain = parseEvolutionChain(chainData.chain);
+      }
+    }
+  } catch {
+    // Evolution fetch failed, continue without it
+  }
+
+  return { pokemon, evolutionChain };
+}
+
+// Parse recursive evolution chain into flat array
+function parseEvolutionChain(chain: any): Array<{ id: number; name: string }> {
+  const result: Array<{ id: number; name: string }> = [];
+
+  const traverse = (node: any) => {
+    const url = node.species.url;
+    const id = parseInt(url.split('/').filter(Boolean).pop() || '0', 10);
+    result.push({ id, name: node.species.name });
+
+    if (node.evolves_to && node.evolves_to.length > 0) {
+      node.evolves_to.forEach(traverse);
+    }
+  };
+
+  traverse(chain);
+  return result;
 }
 
 export function meta({ params }: Route.MetaArgs) {
@@ -26,7 +61,7 @@ export function meta({ params }: Route.MetaArgs) {
 }
 
 export default function PokemonDetailPage() {
-  const { pokemon } = useLoaderData<typeof loader>();
+  const { pokemon, evolutionChain } = useLoaderData<typeof loader>();
 
   // Use animated showdown sprite (GIF) with fallback to static artwork
   const spriteUrl = getSpriteUrl(pokemon.id);
@@ -40,10 +75,22 @@ export default function PokemonDetailPage() {
   const types = pokemon.types.map(t => t.type.name);
   const abilities = pokemon.abilities.map(a => a.ability.name);
 
+  // Get saved page from localStorage for back link
+  const getSavedPage = () => {
+    try {
+      const saved = localStorage.getItem('pokemon-home-page');
+      const n = parseInt(saved || '', 10);
+      return Number.isFinite(n) && n > 1 ? n : null;
+    } catch { return null; }
+  };
+
+  const savedPage = getSavedPage();
+  const backUrl = savedPage ? `/home?page=${savedPage}` : '/home';
+
   return (
     <div className="container mx-auto px-4 py-6 max-w-full">
       <Link
-        to="/home"
+        to={backUrl}
         className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline mb-6"
       >
         ← Back to Home
@@ -59,6 +106,7 @@ export default function PokemonDetailPage() {
         weight={pokemon.weight}
         abilities={abilities}
         variant="home"
+        evolutionChain={evolutionChain}
       />
     </div>
   );

@@ -4,11 +4,26 @@
  */
 
 import { useState, useEffect } from 'react';
+import { useSearchParams, useLoaderData } from 'react-router';
+import type { Route } from './+types/home';
 import PokemonCard from '../components/pokemon/PokemonCard';
 import LoadingPokeball from '../components/ui/LoadingPokeball';
 import { getSpriteUrl } from '../utils/spriteUrl';
 
 const ITEMS_PER_PAGE = 20;
+const LS_KEY = 'pokemon-home-page';
+
+function getSavedPage(): number | null {
+  try {
+    const saved = localStorage.getItem(LS_KEY);
+    const n = parseInt(saved || '', 10);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch { return null; }
+}
+
+function savePage(page: number): void {
+  try { localStorage.setItem(LS_KEY, String(page)); } catch { /* noop */ }
+}
 
 interface PokemonItem {
   name: string;
@@ -28,12 +43,21 @@ export function meta() {
   ];
 }
 
+export function loader({ request }: Route.LoaderArgs) {
+  const url = new URL(request.url);
+  const raw = url.searchParams.get('page');
+  return { urlPage: raw ? Math.max(1, parseInt(raw, 10) || 1) : null };
+}
+
 export default function HomePage() {
+  const { urlPage } = useLoaderData<typeof loader>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [currentPage, setCurrentPage] = useState(() => urlPage ?? getSavedPage() ?? 1);
   const [pokemonList, setPokemonList] = useState<PokemonItem[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
 
   // Fetch page data
   useEffect(() => {
@@ -61,19 +85,25 @@ export default function HomePage() {
       });
 
     return () => { cancelled = true; };
-  }, [currentPage]);
+  }, [currentPage, retryKey]);
 
   // Scroll to top on page change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
+  const goToPage = (page: number) => {
+    setCurrentPage(page);
+    savePage(page);
+    setSearchParams(page > 1 ? { page: String(page) } : {});
+  };
+
   const handlePrevious = () => {
-    setCurrentPage(prev => Math.max(1, prev - 1));
+    goToPage(currentPage - 1);
   };
 
   const handleNext = () => {
-    setCurrentPage(prev => Math.min(totalPages, prev + 1));
+    goToPage(currentPage + 1);
   };
 
   // Loading state (initial or page transition)
@@ -103,20 +133,7 @@ export default function HomePage() {
         <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
           <p className="text-red-500 dark:text-red-400 text-lg mb-4">{error}</p>
           <button
-            onClick={() => {
-              setCurrentPage(1);
-              setIsLoading(true);
-              setError('');
-              const offset = (currentPage - 1) * ITEMS_PER_PAGE;
-              fetch(`https://pokeapi.co/api/v2/pokemon?limit=${ITEMS_PER_PAGE}&offset=${offset}`)
-                .then(res => res.json())
-                .then(data => {
-                  setPokemonList(data.results || []);
-                  setTotalPages(Math.ceil(data.count / ITEMS_PER_PAGE));
-                })
-                .catch(err => setError(err.message))
-                .finally(() => setIsLoading(false));
-            }}
+            onClick={() => setRetryKey(k => k + 1)}
             className="bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors"
           >
             Retry
