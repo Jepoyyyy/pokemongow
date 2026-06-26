@@ -3,6 +3,7 @@
 import { Link } from 'react-router';
 import { getSpriteUrl } from '../../utils/spriteUrl';
 
+
 interface PokemonDetailProps {
   id: number;
   name: string;
