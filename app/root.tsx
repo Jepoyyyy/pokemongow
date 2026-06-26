@@ -72,8 +72,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-center min-h-screen" style={{ background: '#091057' }}>
-              {children}
+            <div className="phone-wrapper" style={{ background: '#091057' }}>
+              <div className="phone-frame" style={{ background: '#091057' }}>
+                {children}
+              </div>
             </div>
           )}
         </ThemeProvider>

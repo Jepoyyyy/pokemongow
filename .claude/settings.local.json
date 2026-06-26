@@ -14,7 +14,11 @@
       "Bash(node *)",
       "Bash(git revert *)",
       "Bash(rtk gain *)",
-      "Bash(rtk tsc *)"
+      "Bash(rtk tsc *)",
+      "Bash(ssh *)",
+      "Bash(ssh-add -l)",
+      "Bash(git remote *)",
+      "Bash(git rev-list *)"
     ]
   }
 }

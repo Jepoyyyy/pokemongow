@@ -59,7 +59,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  min-height: 100vh;  /* fallback */
+  min-height: 100dvh;
   background: transparent;
 }
 
@@ -67,11 +68,14 @@ body {
   position: relative;
   width: 100%;
   max-width: 430px;
-  height: 100vh;
+  height: 100vh;   /* fallback */
+  height: 100dvh;
   background: #f1f5f9;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Desktop-only phone mockup */
@@ -85,7 +89,7 @@ body {
   }
 
   .phone-frame {
-    height: min(844px, calc(100vh - 96px));
+    height: min(844px, calc(100dvh - 96px));
     border-radius: 44px;
     box-shadow:
       0 0 0 1px rgba(255,255,255,0.1),

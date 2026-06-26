@@ -17,7 +17,7 @@ export default function LandingPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-center px-4" style={{ background: '#091057' }}>
+    <div className="flex flex-col items-center justify-center min-h-full text-center px-4" style={{ background: '#091057' }}>
       <h1 className="text-5xl font-bold text-white mb-8 animate-[fade-in_0.5s_ease-out]">
         Pokemon
       </h1>
@@ -33,9 +33,9 @@ export default function LandingPage() {
         Click to Continue
       </button>
 
-      <footer className="absolute bottom-8 text-white/80 text-sm">
+      <p className="absolute bottom-8 text-white/80 text-sm">
         Built for JDT purpose by Jepoyyyy
-      </footer>
+      </p>
     </div>
   );
 }
