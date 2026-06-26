@@ -72,7 +72,7 @@ export default function PokemonDetail({
         {/* Background wrapper for sprite */}
         <div className="relative w-48 h-48 mx-auto mb-6">
           {/* Background layer */}
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-2xl" />
+          <div className="absolute inset-0  rounded-2xl" />
           {/* Pokemon sprite on top */}
           <img
             src={sprite}

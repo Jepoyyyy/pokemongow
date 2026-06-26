@@ -34,6 +34,7 @@ export interface PokemonAbility {
 }
 
 export interface PokemonDetail {
+  species: any;
   id: number;
   name: string;
   height: number;

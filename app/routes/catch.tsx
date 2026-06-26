@@ -150,14 +150,15 @@ export default function CatchPage() {
     <div className="container mx-auto px-4 py-6 max-w-full">
       <div className="mx-auto">
         {/* Battle Arena */}
-        <div className="bg-gradient-to-b from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-2xl p-6 shadow-xl">
+        <div className=" rounded-2xl p-6 shadow-xl">
+          
           {/* Top Banner */}
           <div className="text-center bg-red-500 dark:bg-red-600 text-white text-2xl font-bold py-4 px-6 rounded-xl mb-6 animate-[fade-in_0.3s_ease-out]">
             {currentPokemon.name.toUpperCase()} IS APPEAR!!!
           </div>
 
           {/* Pokemon Display */}
-          <div className="bg-gradient-to-b from-green-300 to-green-400 dark:from-green-700 dark:to-green-800 rounded-xl p-8 mb-6 flex justify-center items-center min-h-[250px]">
+          <div className=" rounded-xl p-8 mb-6 flex justify-center items-center min-h-[250px]">
             {!imageLoaded && (
               <div className="text-gray-600 dark:text-gray-400 text-lg animate-pulse">
                 Loading sprite...

@@ -18,7 +18,9 @@
       "Bash(ssh *)",
       "Bash(ssh-add -l)",
       "Bash(git remote *)",
-      "Bash(git rev-list *)"
+      "Bash(git rev-list *)",
+      "Bash(git merge *)",
+      "Bash(pkill -f \"react-router dev\")"
     ]
   }
 }

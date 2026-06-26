@@ -51,10 +51,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <div className="phone-wrapper">
               <div className="phone-frame">
                 {/* Dynamic Island — desktop only */}
-                <div className="dynamic-island">
+                {/* <div className="dynamic-island">
                   <div className="dynamic-island-dot is-active" />
                   <div className="dynamic-island-dot" />
-                </div>
+                </div> */}
 
                 <div className="phone-content">
                   <header className="phone-header">
