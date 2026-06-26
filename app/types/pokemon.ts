@@ -1,6 +1,4 @@
-/**
- * Type definitions for Pokemon data structures
- */
+
 
 export interface PokemonListItem {
   name: string;

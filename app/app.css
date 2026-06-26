@@ -144,6 +144,37 @@ body {
   overscroll-behavior: contain;
 }
 
+/* Custom scrollbar styling */
+.phone-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.phone-main::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.phone-main::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.phone-main::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Dark mode scrollbar */
+.dark .phone-main::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dark .phone-main::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dark .phone-main::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
 .phone-footer {
   flex-shrink: 0;
   position: sticky;

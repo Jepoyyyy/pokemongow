@@ -1,7 +1,4 @@
-/**
- * TopBar - Header with logo and theme toggle
- * Sits inside phone-header (blur + sticky handled by CSS)
- */
+
 
 import { Link } from 'react-router';
 import { useTheme } from '../../context/ThemeContext';
@@ -13,11 +10,10 @@ import { useState, useEffect } from 'react';
 export default function TopBar() {
   const [isAnimating, setIsAnimating] = useState(false);
 
-
 const handleToggle = () => {
   setIsAnimating(true);
   toggleTheme();
-  setTimeout(() => setIsAnimating(false), 300); // durasi animasi
+  setTimeout(() => setIsAnimating(false), 300);
 };
 
   const { theme, toggleTheme } = useTheme();

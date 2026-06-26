@@ -1,7 +1,4 @@
-/**
- * MyPokemonContext - Manages user's caught pokemon collection
- * Backed by LocalStorage for persistence
- */
+
 
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -25,7 +22,6 @@ export function MyPokemonProvider({ children }: { children: ReactNode }) {
   const [myPokemon, setMyPokemon] = useState<MyPokemon[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load from localStorage on mount
   useEffect(() => {
     const stored = getItem<MyPokemon[]>(STORAGE_KEY);
     if (stored && Array.isArray(stored)) {
@@ -34,7 +30,6 @@ export function MyPokemonProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  // Persist to localStorage whenever collection changes
   useEffect(() => {
     if (!isLoading) {
       setItem(STORAGE_KEY, myPokemon);

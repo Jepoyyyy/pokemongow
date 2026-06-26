@@ -1,8 +1,4 @@
-/**
- * Catch Page - Battle and catch wild Pokemon
- * State machine: appearing → battle → caught/gone → nickname
- * Uses random id 1-151, fetches detail on mount & after nicknaming
- */
+
 
 import { useState, useEffect, useCallback } from 'react';
 import { useMyPokemon } from '../context/MyPokemonContext';
@@ -11,6 +7,7 @@ import type { PokemonDetail, CatchPhase } from '../types/pokemon';
 import LoadingPokeball from '../components/ui/LoadingPokeball';
 import Toast from '../components/ui/Toast';
 import { getRandomPokemonId } from '../data/pokemon';
+import background from '../assets/battleground-4W-D7Jj0.png';
 
 export function meta() {
   return [
@@ -23,6 +20,7 @@ export default function CatchPage() {
   const { addPokemon } = useMyPokemon();
 
   const [currentPokemon, setCurrentPokemon] = useState<PokemonDetail | null>(null);
+  const [habitat, setHabitat] = useState<string>('');
   const [imageLoaded, setImageLoaded] = useState(false);
   const [catchAttempts, setCatchAttempts] = useState(0);
   const [phase, setPhase] = useState<CatchPhase>('appearing');
@@ -33,7 +31,6 @@ export default function CatchPage() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // Fetch a random pokemon detail
   const fetchRandomPokemon = useCallback(async () => {
     setIsLoading(true);
     setImageLoaded(false);
@@ -41,6 +38,7 @@ export default function CatchPage() {
     setCatchAttempts(0);
     setPhase('appearing');
     setCurrentPokemon(null);
+    setHabitat('');
 
     try {
       const id = getRandomPokemonId();
@@ -50,6 +48,19 @@ export default function CatchPage() {
       const pokemon: PokemonDetail = await response.json();
       setCurrentPokemon(pokemon);
       setPhase('battle');
+
+      try {
+        const speciesRes = await fetch(pokemon.species.url);
+        if (speciesRes.ok) {
+          const speciesData = await speciesRes.json();
+          if (speciesData.habitat) {
+            setHabitat(speciesData.habitat.name);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch habitat:', error);
+
+      }
     } catch (error) {
       console.error('Error fetching pokemon:', error);
       setMessage('Failed to load pokemon');
@@ -126,7 +137,6 @@ export default function CatchPage() {
     }, 500);
   };
 
-  // Handle ESC key for modals
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && showNicknameModal) {
@@ -149,15 +159,27 @@ export default function CatchPage() {
   return (
     <div className="container mx-auto px-4 py-6 max-w-full">
       <div className="mx-auto">
-        {/* Battle Arena */}
-        <div className=" rounded-2xl p-6 shadow-xl">
+        {}
+        <div
+  className="rounded-2xl p-6 shadow-xl bg-cover bg-center bg-no-repeat relative overflow-hidden"
+  style={{
+    backgroundImage: `url(${background})`,
+  }}
+>
           
-          {/* Top Banner */}
+          {}
           <div className="text-center bg-red-500 dark:bg-red-600 text-white text-2xl font-bold py-4 px-6 rounded-xl mb-6 animate-[fade-in_0.3s_ease-out]">
             {currentPokemon.name.toUpperCase()} IS APPEAR!!!
           </div>
 
-          {/* Pokemon Display */}
+          {}
+          {habitat && (
+            <div className="text-center bg-blue-500 dark:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg mb-6 animate-[fade-in_0.3s_ease-out] uppercase">
+              Found in: {habitat}
+            </div>
+          )}
+
+          {}
           <div className=" rounded-xl p-8 mb-6 flex justify-center items-center min-h-[250px]">
             {!imageLoaded && (
               <div className="text-gray-600 dark:text-gray-400 text-lg animate-pulse">
@@ -176,7 +198,7 @@ export default function CatchPage() {
             />
           </div>
 
-          {/* Message Display */}
+          {}
           {message && (
             <div className={`
               text-center py-3 px-6 rounded-lg mb-6 font-semibold animate-[fade-in_0.3s_ease-out]
@@ -190,7 +212,7 @@ export default function CatchPage() {
             </div>
           )}
 
-          {/* Battle Controls */}
+          {}
           {phase === 'battle' && (
             <div className="animate-[fade-in_0.3s_ease-out]">
               <div className="text-center text-xl font-bold mb-4 text-gray-900 dark:text-gray-100">
@@ -217,7 +239,7 @@ export default function CatchPage() {
             </div>
           )}
 
-          {/* Pokemon Fled */}
+          {}
           {phase === 'gone' && (
             <div className="text-center text-lg text-gray-600 dark:text-gray-400 animate-[fade-in_0.3s_ease-out]">
               Loading new Pokemon...
@@ -226,7 +248,7 @@ export default function CatchPage() {
         </div>
       </div>
 
-      {/* Nickname Modal */}
+      {}
       {showNicknameModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md w-full animate-[fade-in_0.3s_ease-out]">
@@ -258,7 +280,7 @@ export default function CatchPage() {
         </div>
       )}
 
-      {/* Toast Notification */}
+      {}
       {showToast && (
         <Toast
           message={toastMessage}

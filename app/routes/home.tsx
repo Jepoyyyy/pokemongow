@@ -1,14 +1,13 @@
-/**
- * Home Page - List all Pokemon (per-page client fetch)
- * Fetch 20 per page, loading fallback on transition
- */
+
 
 import { useState, useEffect } from 'react';
 import { useSearchParams, useLoaderData } from 'react-router';
 import type { Route } from './+types/home';
 import PokemonCard from '../components/pokemon/PokemonCard';
 import LoadingPokeball from '../components/ui/LoadingPokeball';
-import { getSpriteUrl } from '../utils/spriteUrl';
+import { getListSpriteUrl } from '../utils/spriteUrl';
+import {ArrowBigRight,ArrowBigLeft} from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 const ITEMS_PER_PAGE = 20;
 const LS_KEY = 'pokemon-home-page';
@@ -22,7 +21,7 @@ function getSavedPage(): number | null {
 }
 
 function savePage(page: number): void {
-  try { localStorage.setItem(LS_KEY, String(page)); } catch { /* noop */ }
+  try { localStorage.setItem(LS_KEY, String(page)); } catch {  }
 }
 
 interface PokemonItem {
@@ -30,7 +29,6 @@ interface PokemonItem {
   url: string;
 }
 
-// Extract ID from PokeAPI URL
 function extractIdFromUrl(url: string): number {
   const parts = url.split('/').filter(Boolean);
   return parseInt(parts[parts.length - 1], 10);
@@ -59,7 +57,6 @@ export default function HomePage() {
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
 
-  // Fetch page data
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
@@ -87,7 +84,6 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, [currentPage, retryKey]);
 
-  // Scroll to top on page change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
@@ -106,13 +102,9 @@ export default function HomePage() {
     goToPage(currentPage + 1);
   };
 
-  // Loading state (initial or page transition)
   if (isLoading) {
     return (
       <div className="container mx-auto px-4 py-6">
-        <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-          All Pokemon
-        </h1>
         <div className="mb-6 text-center">
           <p className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-300">
             Page {currentPage} of {totalPages}
@@ -123,13 +115,9 @@ export default function HomePage() {
     );
   }
 
-  // Error state
   if (error) {
     return (
       <div className="container mx-auto px-4 py-6">
-        <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-          All Pokemon
-        </h1>
         <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
           <p className="text-red-500 dark:text-red-400 text-lg mb-4">{error}</p>
           <button
@@ -143,13 +131,9 @@ export default function HomePage() {
     );
   }
 
-  // Empty state
   if (pokemonList.length === 0) {
     return (
       <div className="container mx-auto px-4 py-6">
-        <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-          All Pokemon
-        </h1>
         <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
           <p className="text-gray-600 dark:text-gray-400 text-lg">
             No Pokemon found.
@@ -158,25 +142,23 @@ export default function HomePage() {
       </div>
     );
   }
+  const { theme, toggleTheme } = useTheme();  
 
   return (
     <div className="container mx-auto px-4 py-6">
-      <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-        All Pokemon
-      </h1>
 
-      {/* Page Indicator */}
+      {}
       <div className="mb-6 text-center">
         <p className="text-sm sm:text-base font-semibold text-gray-700 dark:text-gray-300">
           Page {currentPage} of {totalPages}
         </p>
       </div>
 
-      {/* Pokemon Grid */}
+      {}
       <div className="grid grid-cols-2 gap-4 mb-6">
         {pokemonList.map((pokemon, index) => {
           const id = extractIdFromUrl(pokemon.url);
-          const spriteUrl = getSpriteUrl(id);
+          const spriteUrl = getListSpriteUrl(id);
 
           return (
             <PokemonCard
@@ -192,36 +174,35 @@ export default function HomePage() {
         })}
       </div>
 
-      {/* Pagination Controls */}
+      {}
       <div className="flex items-center justify-center gap-4 pb-8">
         <button
           onClick={handlePrevious}
           disabled={currentPage === 1}
           className="
-            px-6 py-3 rounded-lg font-semibold text-lg
-            bg-blue-500 hover:bg-blue-600
-            dark:bg-blue-600 dark:hover:bg-blue-700
+            px-3 py-3 rounded-lg font-semibold text-lg
+            hover:bg-red-400/20
+            border-3 dark:border-white border-black
+            dark:hover:bg-white/20
             text-white transition-colors duration-200
             disabled:opacity-50 disabled:cursor-not-allowed
-            disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600
-            min-w-[120px]"
+            disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600"
         >
-          ← Previous
+         <ArrowBigLeft className="text-black dark:text-white" />
         </button>
 
         <button
           onClick={handleNext}
           disabled={currentPage === totalPages}
           className="
-            px-6 py-3 rounded-lg font-semibold text-lg
-            bg-blue-500 hover:bg-blue-600
-            dark:bg-blue-600 dark:hover:bg-blue-700
+            px-3 py-3 rounded-lg font-semibold text-lg
+            hover:bg-red-400/20
+            border-3 dark:border-white border-black
+            dark:hover:bg-white/20
             text-white transition-colors duration-200
             disabled:opacity-50 disabled:cursor-not-allowed
-            disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600
-            min-w-[120px]"
-        >
-          Next →
+            disabled:hover:bg-blue-500 dark:disabled:hover:bg-blue-600">
+        <ArrowBigRight className='text-black dark:text-white'></ArrowBigRight>
         </button>
       </div>
     </div>

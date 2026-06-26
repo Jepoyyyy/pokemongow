@@ -1,7 +1,4 @@
-/**
- * Toast - Notification component with auto-dismiss
- * Shows success/error messages with slide-in animation
- */
+
 
 import { useEffect } from 'react';
 

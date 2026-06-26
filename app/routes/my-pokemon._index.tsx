@@ -1,6 +1,4 @@
-/**
- * My Pokemon Page - Display user's caught pokemon collection
- */
+
 
 import { Link } from 'react-router';
 import { useMyPokemon } from '../context/MyPokemonContext';

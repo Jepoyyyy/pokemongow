@@ -1,7 +1,4 @@
-/**
- * BottomNav - Navigation bar for main app sections
- * Sits inside phone-footer (blur + sticky handled by CSS)
- */
+
 
 import { Link, useLocation } from 'react-router';
 import {House,Swords} from 'lucide-react';

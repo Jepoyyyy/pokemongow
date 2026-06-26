@@ -1,7 +1,4 @@
-/**
- * PokemonDetail - Reusable detail view component
- * Supports both regular pokemon and caught pokemon variants
- */
+
 
 import { Link } from 'react-router';
 import { getSpriteUrl } from '../../utils/spriteUrl';
@@ -67,23 +64,25 @@ export default function PokemonDetail({
 
   return (
     <div className="w-full">
-      {/* Hero Section */}
-      <div className="text-center mb-8 animate-[fade-in_0.3s_ease-out]">
-        {/* Background wrapper for sprite */}
-        <div className="relative w-48 h-48 mx-auto mb-6">
-          {/* Background layer */}
+      {}
+      <div className="text-center mb-8 animate-[fade-in_0.3s_ease-out] ">
+        {}
+        <div className="relative w-48 h-48 mx-auto mb-6 ">
+          {}
           <div className="absolute inset-0  rounded-2xl" />
-          {/* Pokemon sprite on top */}
+          {}
           <img
             src={sprite}
             alt={customName || name}
-            className="relative z-10 w-full h-full object-contain animate-[float_2s_ease-in-out_infinite]"
+            className="relative z-10 w-full h-full object-contain"
           />
         </div>
 
+        <div className='h-0.5 bg-black dark:bg-white w-full'></div>
+
         {variant === 'myPokemon' && customName && (
           <h1 className="text-4xl font-bold mt-6 text-gray-900 dark:text-gray-100">
-            {customName}
+           " {customName} "
           </h1>
         )}
 
@@ -99,27 +98,26 @@ export default function PokemonDetail({
         </p>
       </div>
 
-      {/* Types */}
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
-          Types
-        </h3>
-        <div className="flex gap-2 flex-wrap">
-          {types.map((type) => (
-            <span
-              key={type}
-              className={`
-                ${typeColorMap[type] || 'bg-gray-400 text-white'}
-                px-4 py-2 rounded-full text-sm font-medium capitalize
-              `}
-            >
-              {type}
-            </span>
-          ))}
-        </div>
-      </div>
+      {}
+      <div className="mb-6 text-center">
+  
 
-      {/* Stats */}
+  <div className="flex flex-wrap justify-center gap-4">
+    {types.map((type) => (
+      <span
+        key={type}
+        className={`
+          ${typeColorMap[type] || 'bg-gray-400 text-white'}
+          px-4 py-2 rounded-full text-sm font-medium  capitalize
+        `}
+      >
+        {type}
+      </span>
+    ))}
+  </div>
+</div>
+
+      {}
       <div className="mb-6">
         <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
           Stats
@@ -135,9 +133,9 @@ export default function PokemonDetail({
                   {value}
                 </span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
+              <div className="w-full bg-gray-200 dark:bg-gray-700  h-2.5 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-green-400 to-blue-500 h-2.5 rounded-full transition-all duration-500"
+                  className="bg-gradient-to-r from-red-400 to-blue-400 h-2.5  transition-all duration-500"
                   style={{ width: `${(value / maxStat) * 100}%` }}
                 />
               </div>
@@ -146,19 +144,19 @@ export default function PokemonDetail({
         </div>
       </div>
 
-      {/* Physical Attributes */}
+      {}
       <div className="mb-6">
         <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
           Physical Attributes
         </h3>
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
+          <div className="bg-gray-300/40 dark:bg-gray-800 flex justify-center items-center flex-col rounded-lg p-3 border-black/20 border-2 dark:border-white/20">
             <p className="text-sm text-gray-600 dark:text-gray-400">Height</p>
             <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               {(height / 10).toFixed(1)} m
             </p>
           </div>
-          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-3">
+          <div className="bg-gray-300/40 dark:bg-gray-800 flex justify-center items-center flex-col rounded-lg p-3 border-black/20 border-2 dark:border-white/20">
             <p className="text-sm text-gray-600 dark:text-gray-400">Weight</p>
             <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               {(weight / 10).toFixed(1)} kg
@@ -167,7 +165,7 @@ export default function PokemonDetail({
         </div>
       </div>
 
-      {/* Abilities */}
+      {}
       <div className="mb-6">
         <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
           Abilities
@@ -178,20 +176,20 @@ export default function PokemonDetail({
               key={ability}
               className="flex items-center text-gray-700 dark:text-gray-300"
             >
-              <span className="w-2 h-2 bg-blue-500 rounded-full mr-3" />
+              <span className="w-2 h-2 bg-gradient-to-r from-white to-gray-500 dark:bg-white  mr-3 transform rotate-45 border-2 dark:border-white border-black  " />
               <span className="capitalize">{ability.replace('-', ' ')}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      {/* Evolution Chain */}
+      {}
       {evolutionChain && evolutionChain.length > 1 && (
-        <div className="mb-6">
+        <div className="mb-6 ">
           <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
             Evolution Chain
           </h3>
-          <div className="flex items-center gap-3 overflow-x-auto pb-2">
+          <div className="flex items-center gap-3 overflow-x-auto p-5">
             {evolutionChain.map((evo, index) => (
               <div key={evo.id} className="flex items-center gap-3 flex-shrink-0">
                 <Link
@@ -222,7 +220,7 @@ export default function PokemonDetail({
         </div>
       )}
 
-      {/* Caught At (My Pokemon only) */}
+      {}
       {variant === 'myPokemon' && caughtAt && (
         <div className="mb-6">
           <h3 className="text-lg font-semibold mb-3 text-gray-900 dark:text-gray-100">
@@ -234,7 +232,7 @@ export default function PokemonDetail({
         </div>
       )}
 
-      {/* Free Button (My Pokemon only) */}
+      {}
       {variant === 'myPokemon' && onFree && (
         <button
           onClick={onFree}

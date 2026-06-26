@@ -1,14 +1,9 @@
-/**
- * Landing Page - Entry point
- * Click to continue → navigate to /home
- */
+
 
 import { useNavigate } from 'react-router';
 import type { Route } from './+types/_index';
 import logo from '../assets/pokemon.svg';
 import ball from '../assets/pokeball.svg';
-
-
 
 export function meta({}: Route.MetaArgs) {
   return [

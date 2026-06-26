@@ -1,13 +1,12 @@
-/**
- * Pokemon Detail Page (from Home list)
- * Shows detailed information about a specific pokemon
- */
+
 
 import { useLoaderData, Link } from 'react-router';
 import type { Route } from './+types/pokemon.$id';
 import type { PokemonDetail as PokemonDetailType } from '../types/pokemon';
 import PokemonDetail from '../components/pokemon/PokemonDetail';
 import { getSpriteUrl } from '../utils/spriteUrl';
+import {ArrowBigLeft} from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 export async function loader({ params }: Route.LoaderArgs) {
   const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${params.id}`);
@@ -16,7 +15,6 @@ export async function loader({ params }: Route.LoaderArgs) {
   }
   const pokemon: PokemonDetailType = await response.json();
 
-  // Fetch evolution chain
   let evolutionChain: Array<{ id: number; name: string }> = [];
   try {
     const speciesRes = await fetch(pokemon.species.url);
@@ -29,13 +27,12 @@ export async function loader({ params }: Route.LoaderArgs) {
       }
     }
   } catch {
-    // Evolution fetch failed, continue without it
+
   }
 
   return { pokemon, evolutionChain };
 }
 
-// Parse recursive evolution chain into flat array
 function parseEvolutionChain(chain: any): Array<{ id: number; name: string }> {
   const result: Array<{ id: number; name: string }> = [];
 
@@ -63,10 +60,8 @@ export function meta({ params }: Route.MetaArgs) {
 export default function PokemonDetailPage() {
   const { pokemon, evolutionChain } = useLoaderData<typeof loader>();
 
-  // Use animated showdown sprite (GIF) with fallback to static artwork
   const spriteUrl = getSpriteUrl(pokemon.id);
 
-  // Extract stat values
   const hp = pokemon.stats.find(s => s.stat.name === 'hp')?.base_stat || 0;
   const attack = pokemon.stats.find(s => s.stat.name === 'attack')?.base_stat || 0;
   const defense = pokemon.stats.find(s => s.stat.name === 'defense')?.base_stat || 0;
@@ -75,7 +70,6 @@ export default function PokemonDetailPage() {
   const types = pokemon.types.map(t => t.type.name);
   const abilities = pokemon.abilities.map(a => a.ability.name);
 
-  // Get saved page from localStorage for back link
   const getSavedPage = () => {
     try {
       const saved = localStorage.getItem('pokemon-home-page');
@@ -91,9 +85,9 @@ export default function PokemonDetailPage() {
     <div className="container mx-auto px-4 py-6 max-w-full">
       <Link
         to={backUrl}
-        className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline mb-6"
+        className="inline-flex rounder-xl border-0.5 border-black bg-black/20 dark:bg-white/20 p-2 items-center text-black dark:text-white hover:underline mb-6"
       >
-        ← Back to Home
+        <ArrowBigLeft /> 
       </Link>
 
       <PokemonDetail

@@ -1,7 +1,4 @@
-/**
- * ThemeContext - Manages dark/light mode
- * Persists theme preference to localStorage
- */
+
 
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -22,14 +19,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
 
-  // Initialize theme from localStorage or system preference
   useEffect(() => {
     const stored = getItem<Theme>(STORAGE_KEY);
 
     if (stored && (stored === 'light' || stored === 'dark')) {
       setTheme(stored);
     } else if (typeof window !== 'undefined') {
-      // Check system preference
+
       const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       setTheme(systemPrefersDark ? 'dark' : 'light');
     }
@@ -37,7 +33,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setMounted(true);
   }, []);
 
-  // Apply theme class to HTML element
   useEffect(() => {
     if (!mounted) return;
 

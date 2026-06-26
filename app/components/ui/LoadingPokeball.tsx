@@ -1,7 +1,4 @@
-/**
- * LoadingPokeball - Animated loading spinner
- * Pure CSS animation, no external libraries
- */
+
 
 export default function LoadingPokeball() {
   return (

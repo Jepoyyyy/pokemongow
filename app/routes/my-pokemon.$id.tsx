@@ -1,7 +1,4 @@
-/**
- * My Pokemon Detail Page (with FREE button)
- * Shows caught pokemon detail with option to release
- */
+
 
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router';
@@ -9,6 +6,7 @@ import { useMyPokemon } from '../context/MyPokemonContext';
 import type { Route } from './+types/my-pokemon.$id';
 import type { MyPokemon } from '../types/pokemon';
 import PokemonDetail from '../components/pokemon/PokemonDetail';
+import { getDetailSpriteUrl } from '../utils/spriteUrl';
 
 export function meta({ params }: Route.MetaArgs) {
   return [
@@ -26,7 +24,6 @@ export default function MyPokemonDetailPage() {
   const [pokemon, setPokemon] = useState<MyPokemon | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-  // Find the pokemon by ID and custom name from query
   useEffect(() => {
     const id = parseInt(params.id || '0', 10);
     const customName = searchParams.get('name');
@@ -55,7 +52,6 @@ export default function MyPokemonDetailPage() {
     setShowConfirmModal(false);
   };
 
-  // Handle ESC key for modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && showConfirmModal) {
@@ -95,7 +91,7 @@ export default function MyPokemonDetailPage() {
       <PokemonDetail
         id={pokemon.id}
         name={pokemon.name}
-        sprite={pokemon.sprite}
+        sprite={getDetailSpriteUrl(pokemon.id)}
         types={pokemon.types}
         stats={pokemon.stats}
         height={pokemon.height}
@@ -107,7 +103,7 @@ export default function MyPokemonDetailPage() {
         onFree={handleFreeClick}
       />
 
-      {/* Confirmation Modal */}
+      {}
       {showConfirmModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full animate-[fade-in_0.3s_ease-out]">

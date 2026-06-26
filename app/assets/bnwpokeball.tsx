@@ -1,6 +1,6 @@
 import React from 'react';
 
-const PokemmoIcon = ({
+const PokeballIcon = ({
   size = undefined,
   color = '#000000',
   strokeWidth = 2,
@@ -39,9 +39,9 @@ const PokemmoIcon = ({
         backgroundColor: background !== 'transparent' ? background : undefined
       }}
     >
-      <circle cx="23.99" cy="23.99" r="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M2.83 27.75C4.6 37.83 13.4 45.49 23.99 45.49s19.39-7.66 21.16-17.74h-8.71c-1.61 5.35-6.58 9.24-12.45 9.24s-10.84-3.89-12.45-9.24zm-.01-7.5C4.59 10.16 13.4 2.49 23.99 2.49s19.4 7.67 21.17 17.76h-8.71c-1.61-5.36-6.58-9.26-12.46-9.26s-10.85 3.9-12.46 9.26z"/>
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14a2 2 0 1 0 0-4a2 2 0 0 0 0 4m2-2h7M3 12h7"/><path d="M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"/></g>
     </svg>
   );
 };
 
-export default PokemmoIcon;
+export default PokeballIcon;

@@ -1,11 +1,8 @@
-/**
- * PokemonCard - Reusable card component with variants
- * Supports both home list and my-pokemon collection views
- */
+
 
 import { Link } from 'react-router';
 import { memo } from 'react';
-import { getSpriteUrl } from '../../utils/spriteUrl';
+import { getListSpriteUrl } from '../../utils/spriteUrl';
 import { Card, CardContent } from '../ui/card';
 
 interface PokemonCardProps {
@@ -27,7 +24,7 @@ function PokemonCard({
   priority = false,
   lazyLoad = false,
 }: PokemonCardProps) {
-  const gifUrl = getSpriteUrl(id);
+  const imageUrl = getListSpriteUrl(id);
 
   const to =
     variant === 'home'
@@ -43,6 +40,7 @@ function PokemonCard({
         size="sm"
         className={`
           hover:shadow-lg  duration-200 animate-[fade-in_0.3s_ease-out]
+          hover:bg-white/20
           ${variant === 'myPokemon'
             ? 'border-2 rounded-2xl  border-green-500 dark:border-green-600 bg-green-50 dark:bg-green-900/20'
             : 'border-2 rounded-2xl border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
@@ -50,11 +48,11 @@ function PokemonCard({
         `}
       >
         <CardContent className="flex flex-col items-center text-center">
-          {/* Sprite */}
+          {}
           <div className="relative w-24 h-24 mb-0">
             <div className="absolute inset-0 dark:from-blue-900/30 dark:to-green-900/30 rounded-lg" />
             <img
-              src={gifUrl}
+              src={imageUrl}
               alt={customName || name}
               className="relative z-10 w-full h-full object-contain"
               loading={lazyLoad ? 'lazy' : undefined}
